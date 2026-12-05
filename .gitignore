@@ -1,0 +1,13 @@
+# compiled binaries (rebuild with swiftc / studio.sh)
+rs4studio
+orbit360
+probe
+rs4move
+scan
+speedtest
+# paired-phone tokens — never commit
+.phone-sessions
+# local backups
+*.before-*
+*.pklg
+.DS_Store

@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RS4 Studio">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>RS4 Studio</title>
+<style>
+:root{
+  --bg:#f4f3ef; --panel:#ffffff; --ink:#1b1b1a; --muted:#6c6a64; --line:#e2dfd7;
+  --accent:#d9480f; --accent-ink:#ffffff; --ok:#2b8a3e; --warn:#b7791f; --bad:#c92a2a;
+  --chip:#efece4; --exp:#7048e8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121211; --panel:#1c1c1a; --ink:#ecebe6; --muted:#9b988f; --line:#2e2d2a;
+    --accent:#ff7a3d; --accent-ink:#121211; --ok:#51cf66; --warn:#fcc419; --bad:#ff6b6b;
+    --chip:#262523; --exp:#9775fa;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121211; --panel:#1c1c1a; --ink:#ecebe6; --muted:#9b988f; --line:#2e2d2a;
+  --accent:#ff7a3d; --accent-ink:#121211; --ok:#51cf66; --warn:#fcc419; --bad:#ff6b6b;
+  --chip:#262523; --exp:#9775fa;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 10px}
+button:hover{border-color:var(--muted)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0;letter-spacing:-.01em}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:var(--chip);font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)}
+.angles{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+.angles b{color:var(--ink);font-weight:600}
+.spacer{flex:1}
+#stop{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700;padding:8px 18px}
+.progress{height:3px;background:transparent;position:sticky;top:0}
+.progress>div{height:100%;width:0;background:var(--accent);transition:width .3s linear}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;padding:20px;max-width:1400px;margin:0 auto}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:16px}}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.card .name{font-weight:600}
+.card .desc{color:var(--muted);font-size:12.5px;flex:1}
+.card .meta{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.card .row{display:flex;gap:6px}
+.card .row button{flex:1}
+.tag{font-size:10.5px;font-weight:600;color:var(--exp);border:1px solid var(--exp);border-radius:4px;padding:0 4px;margin-left:6px;vertical-align:1px}
+aside{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.panel h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
+.panel h3 .sum{margin-left:auto;font-size:12.5px;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+#chain{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.item{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.item.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.item .top{display:flex;align-items:center;gap:6px}
+.item .num{color:var(--muted);font-variant-numeric:tabular-nums;width:18px}
+.item .ttl{font-weight:600;flex:1}
+.item .dur{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.item .top button{padding:2px 7px;font-size:12px}
+.fields{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.fields label{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.fields input{width:62px;padding:3px 5px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.fields select{padding:3px 4px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.note{font-size:12px;color:var(--warn);margin-top:4px}
+.empty{color:var(--muted);font-size:13px;padding:14px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bar input{flex:1;min-width:100px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.bar select{padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);flex:1;min-width:100px}
+.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,40px);gap:6px;justify-content:center}
+.pad button{padding:0;font-size:16px}
+.help{font-size:12.5px;color:var(--muted);line-height:1.5}
+.help b{color:var(--ink)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.show{opacity:1}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.lan code{font:600 13px ui-monospace,monospace;background:var(--chip);padding:2px 6px;border-radius:6px;user-select:all}
+.lan .code{font:700 26px/1 ui-monospace,monospace;letter-spacing:.2em;margin:6px 0 10px}
+#phonebar{display:none}
+/* ===== Phone layout ===== */
+@media (max-width:700px){
+  body{font-size:15px;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  header{padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));gap:6px 10px}
+  header h1{font-size:16px}
+  header #stop,header #now{display:none}
+  main{padding:12px 16px;gap:14px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .card{padding:10px;gap:4px}
+  .card .desc{font-size:12px}
+  .card .row{flex-direction:column}
+  .card .row button,.item .top button{min-height:40px}
+  .item .top button{min-width:40px}
+  .fields input{width:72px;padding:6px;font-size:16px}   /* 16px stops iOS zooming in */
+  .fields select,.bar input,.bar select,#repeat{font-size:16px}
+  .pad{grid-template-columns:repeat(3,72px);grid-template-rows:repeat(3,60px);gap:8px}
+  .pad button{font-size:22px}
+  .help{display:none}
+  #toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+  #phonebar{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:10;padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+    background:var(--panel);border-top:1px solid var(--line)}
+  #phonebar button{flex:1;min-height:56px;font-size:17px;font-weight:700;border-radius:12px}
+  #pbStop{background:var(--bad);border-color:var(--bad);color:#fff;flex:1.4}
+  #pbNow{position:absolute;left:16px;right:16px;top:-26px;text-align:center;font-size:12.5px;color:var(--muted);pointer-events:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>RS4 Studio</h1>
+  <span class="pill"><span class="dot" id="dot"></span><span id="status">Looking for RS4 Studio…</span></span>
+  <span class="angles">Pan <b id="yaw">–</b> · Tilt <b id="pitch">–</b></span>
+  <span class="spacer"></span>
+  <span class="angles" id="now"></span>
+  <button id="link" title="Let go of the gimbal so the Ronin app can use it">⏏ Disconnect</button>
+  <button id="stop" title="Esc">■ Stop</button>
+</header>
+<div class="progress"><div id="prog"></div></div>
+
+<main>
+  <section id="presets"></section>
+
+  <aside>
+    <div class="panel">
+      <h3>Chain <span class="sum" id="chainSum">0 moves</span></h3>
+      <div id="chain"></div>
+      <div class="bar" style="margin-bottom:8px">
+        <label class="angles">Repeat <input id="repeat" type="number" min="1" max="50" value="1" style="width:52px;flex:none;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel)"></label>
+        <span class="spacer"></span>
+        <button id="clear">Clear</button>
+        <button class="primary" id="runChain">▶ Run chain</button>
+      </div>
+      <div class="bar">
+        <input id="saveName" placeholder="Name this chain">
+        <button id="save">Save</button>
+      </div>
+      <div class="bar" style="margin-top:6px">
+        <select id="saved"><option value="">Saved chains…</option></select>
+        <button id="load">Load</button>
+        <button id="del">Delete</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Nudge</h3>
+      <div class="pad">
+        <span></span><button data-n="tilt:1" title="Tilt up 5°">↑</button><span></span>
+        <button data-n="pan:-1" title="Pan left 5°">←</button><button id="center" title="Recenter">◎</button><button data-n="pan:1" title="Pan right 5°">→</button>
+        <span></span><button data-n="tilt:-1" title="Tilt down 5°">↓</button><span></span>
+      </div>
+    </div>
+
+    <div class="panel lan" id="lanPanel" hidden>
+      <h3>Phone remote <span class="sum" id="lanPaired"></span></h3>
+      <div class="help">On your phone (same Wi-Fi), open <code id="lanUrl"></code> and enter this code:</div>
+      <div class="code" id="lanCode"></div>
+      <div class="bar"><span class="help" id="lanLocked"></span><span class="spacer"></span><button id="unpair">Unpair all phones</button></div>
+    </div>
+
+    <div class="panel help">
+      <b>How it works.</b> <b>Run</b> plays a move right away. <b>+ Chain</b> adds it to the chain, where you can change its numbers and
+      reorder it. Moves are relative to wherever the camera is pointing. <b>Esc</b> stops everything.<br><br>
+      <b>Limits.</b> Smooth moves top out at about 32°/s, and whips go up to about 300°/s. A move that's too fast gets
+      slowed down to fit, and the chain shows a note when that happens. Try roll moves small first.
+    </div>
+  </aside>
+</main>
+<div id="phonebar"><div id="pbNow"></div><button id="pbChain" class="primary">▶ Run chain</button><button id="pbStop">■ Stop</button></div>
+<div id="toast"></div>
+
+<script>
+// ===== Settings =====
+const HZ = 15;            // frames per second sent to the gimbal
+const DEG_PER_UNIT = 0.049; // measured: °/s per joystick unit (pan and tilt, accurate to ~0.2°)
+const SPEED_LIMIT = 620;  // joystick units we plan up to (hardware max 660 ≈ 32°/s)
+const HARD_LIMIT = 660;
+// Whips use the gimbal's timed-move command instead (04/14): "move X° and arrive in T seconds".
+const SNAP_MAX_DEG_PER_SEC = 360; // DJI's rated max (360°/s all axes); tested to ~300°/s. Faster requests get stretched.
+const RECENTER_SECS = 2.5;
+
+// ===== Easing curves: position 0→1 over time 0→1 =====
+const EASES = {
+  smooth: t => 0.5 - 0.5 * Math.cos(Math.PI * t),           // gentle start and stop
+  linear: t => t,                                            // constant speed (hard start/stop)
+  in:     t => t * t * t,                                    // starts slow, ends fast
+  out:    t => 1 - Math.pow(1 - t, 3),                       // starts fast, glides to a stop
+  settle: t => {                                             // goes ~8% past, then eases back
+    const over = 1.08, split = 0.7, s = EASES.smooth;
+    return t < split ? over * s(t / split) : over + (1 - over) * s((t - split) / (1 - split));
+  },
+};
+const EASE_NAMES = {smooth:'Smooth', linear:'Linear', in:'Ease in', out:'Ease out', settle:'Settle'};
+
+// ===== Turning moves into joystick frames =====
+// A "segment" is one of:
+//   {pan, tilt, roll, dur, ease}   relative move in degrees
+//   {wait}                         hold still for N seconds
+//   {recenter:true}
+//   {osc:{p:[[amp,hz]...], t:[...], r:[...]}, dur, env:'fade'|'decay'}  wobble that returns to start
+const AXES = ['t', 'r', 'p'];  // frame order the gimbal expects: tilt, roll, pan
+
+function pathToFrames(pos, dur) {
+  // pos(sec) -> {t, r, p} degrees from start. Converts to stick values, carrying rounding error forward.
+  const n = Math.max(1, Math.round(dur * HZ)), done = {t:0, r:0, p:0}, frames = [];
+  let clipped = false;
+  for (let k = 0; k < n; k++) {
+    const want = pos((k + 1) / HZ), f = [];
+    for (const a of AXES) {
+      let s = Math.round(((want[a] || 0) - done[a]) * HZ / DEG_PER_UNIT);
+      if (Math.abs(s) > HARD_LIMIT) { s = Math.sign(s) * HARD_LIMIT; clipped = true; }
+      done[a] += s * DEG_PER_UNIT / HZ;
+      f.push(s);
+    }
+    frames.push(f);
+  }
+  return {frames, clipped};
+}
+
+function segToFrames(seg) {
+  if (seg.recenter) {
+    return {frames: ['R', ...Array(Math.round(RECENTER_SECS * HZ)).fill([0,0,0])], dur: RECENTER_SECS};
+  }
+  if (seg.wait != null) {
+    const n = Math.max(1, Math.round(seg.wait * HZ));
+    return {frames: Array(n).fill([0,0,0]), dur: n / HZ};
+  }
+  if (seg.snap) {
+    // One timed-move command; the gimbal does the motion itself at constant speed. Then hold still until it lands.
+    const d = seg.snap, biggest = Math.max(Math.abs(d.pan || 0), Math.abs(d.tilt || 0), Math.abs(d.roll || 0));
+    let dur = Math.max(0.1, Math.round(seg.dur * 10) / 10), note = null;
+    const minDur = Math.ceil(biggest / SNAP_MAX_DEG_PER_SEC * 10) / 10;
+    if (minDur > dur) { dur = minDur; note = `Slowed to ${dur.toFixed(1)}s (top speed)`; }
+    const settle = 0.25, n = Math.round((dur + settle) * HZ);
+    const cmd = ['M', Math.round((d.pan || 0) * 10), Math.round((d.roll || 0) * 10), Math.round((d.tilt || 0) * 10), Math.round(dur * 10)];
+    return {frames: [cmd, ...Array(n - 1).fill([0,0,0])], dur: n / HZ, note, speed: biggest / dur};
+  }
+  if (seg.osc) {
+    const dur = seg.dur, env = seg.env === 'decay'
+      ? t => Math.min(1, t / 0.05) * Math.pow(1 - t, 2)
+      : t => Math.sin(Math.PI * t);
+    const wav = (list, sec) => (list || []).reduce((s, [amp, hz]) => s + amp * Math.sin(2 * Math.PI * hz * sec), 0);
+    const pos = sec => { const e = env(Math.min(1, sec / dur)); return {t: wav(seg.osc.t, sec) * e, r: wav(seg.osc.r, sec) * e, p: wav(seg.osc.p, sec) * e}; };
+    const {frames, clipped} = pathToFrames(pos, dur);
+    return {frames, dur, note: clipped ? 'Too fast in places, so the gimbal will soften it' : null};
+  }
+  // Relative move. Work out the shortest time the gimbal can manage and stretch if needed.
+  const d = {t: seg.tilt || 0, r: seg.roll || 0, p: seg.pan || 0};
+  const E = EASES[seg.ease || 'smooth'];
+  const biggest = Math.max(...Object.values(d).map(Math.abs));
+  let dur = Math.max(seg.dur, 1 / HZ), note = null;
+  if (biggest > 0) {
+    // steepest part of the curve (sampled), in °/s at this duration
+    let slope = 0;
+    for (let i = 0; i < 200; i++) slope = Math.max(slope, Math.abs(E((i + 1) / 200) - E(i / 200)) * 200);
+    const minDur = slope * biggest / (SPEED_LIMIT * DEG_PER_UNIT);
+    if (minDur > dur) { dur = Math.ceil(minDur * HZ) / HZ; note = `Slowed to ${dur.toFixed(1)}s (top speed)`; }
+  }
+  const pos = sec => { const e = E(Math.min(1, sec / dur)); return {t: d.t * e, r: d.r * e, p: d.p * e}; };
+  return {frames: pathToFrames(pos, dur).frames, dur, note};
+}
+
+// ===== Preset moves =====
+const sgn = d => (['Left', 'Down', 'CCW'].includes(d) ? -1 : 1);
+const H = ['Right', 'Left'], V = ['Up', 'Down'], D = ['Up-Right', 'Up-Left', 'Down-Right', 'Down-Left'], R = ['CW', 'CCW'];
+
+const PRESETS = [
+  // --- Pans & tilts
+  {id:'pan', cat:'Pans & tilts', name:'Slow pan', desc:'A smooth sideways move. Good for establishing shots and following action.',
+   def:{dir:'Right', deg:45, dur:6, ease:'smooth'}, dirs:H,
+   build:p => [{pan:sgn(p.dir)*p.deg, dur:p.dur, ease:p.ease}]},
+  {id:'tilt', cat:'Pans & tilts', name:'Tilt', desc:'Straight up or down. Good for revealing a building or tree.',
+   def:{dir:'Up', deg:25, dur:5, ease:'smooth'}, dirs:V,
+   build:p => [{tilt:sgn(p.dir)*p.deg, dur:p.dur, ease:p.ease}]},
+  {id:'diag', cat:'Pans & tilts', name:'Diagonal drift', desc:'Pans and tilts together, so it feels like a slow crane move.',
+   def:{dir:'Up-Right', deg:30, dur:7, ease:'smooth'}, dirs:D,
+   build:p => { const [v, h] = p.dir.split('-'); return [{pan:sgn(h)*p.deg, tilt:sgn(v)*p.deg*0.5, dur:p.dur, ease:p.ease}]; }},
+  {id:'fast', cat:'Whips', name:'Whip pan', desc:'A real whip pan, up to about 300°/s. Use it to hide a cut between two shots.',
+   def:{dir:'Right', deg:90, dur:0.4}, dirs:H,
+   build:p => [{snap:{pan:sgn(p.dir)*p.deg}, dur:p.dur}]},
+  {id:'whiptilt', cat:'Whips', name:'Whip tilt', desc:'Snaps up or down fast, for example from a subject to the sky as a transition.',
+   def:{dir:'Up', deg:45, dur:0.3}, dirs:V,
+   build:p => [{snap:{tilt:sgn(p.dir)*p.deg}, dur:p.dur}]},
+  {id:'whipback', cat:'Whips', name:'Whip & return', desc:'Whips away, holds, and whips back. Shoot one take, then cut in the middle of each whip.',
+   def:{dir:'Right', deg:90, dur:0.4, hold:2}, dirs:H,
+   build:p => [{snap:{pan:sgn(p.dir)*p.deg}, dur:p.dur}, {wait:p.hold}, {snap:{pan:-sgn(p.dir)*p.deg}, dur:p.dur}]},
+  {id:'settle', cat:'Pans & tilts', name:'Overshoot & settle', desc:'Goes slightly past the target and drifts back, like a camera operator catching the frame.',
+   def:{dir:'Right', deg:40, dur:3}, dirs:H,
+   build:p => [{pan:sgn(p.dir)*p.deg, dur:p.dur, ease:'settle'}]},
+
+  // --- Reveals
+  {id:'toehead', cat:'Reveals', name:'Toe-to-head', desc:'Starts at someone\'s feet and tilts up to their face.',
+   def:{deg:35, dur:6, ease:'out'},
+   build:p => [{tilt:p.deg, dur:p.dur, ease:p.ease}]},
+  {id:'skyfall', cat:'Reveals', name:'Skyfall', desc:'Tilts up to the sky, holds, then drifts down onto the subject. Trim the first move in the edit.',
+   def:{deg:40, dur:5},
+   build:p => [{tilt:p.deg, dur:2.5, ease:'smooth'}, {wait:1}, {tilt:-p.deg, dur:p.dur, ease:'out'}]},
+  {id:'look', cat:'Reveals', name:'Look-around', desc:'Glances one way, then the other, then comes back. Feels like someone looking around a room.',
+   def:{deg:30, dur:6},
+   build:p => [{pan:-p.deg, dur:p.dur*0.25}, {wait:0.7}, {pan:2*p.deg, dur:p.dur*0.4}, {wait:0.7}, {pan:-p.deg, dur:p.dur*0.25}]},
+
+  // --- Big moves
+  {id:'sweep', cat:'Big moves', name:'360 sweep', desc:'One full turn of the room or landscape.',
+   def:{dir:'Right', deg:360, dur:30, ease:'smooth'}, dirs:H,
+   build:p => [{pan:sgn(p.dir)*p.deg, dur:p.dur, ease:p.ease}]},
+  {id:'spiral', cat:'Big moves', name:'Spiral up', desc:'One full turn while slowly tilting up. Degrees sets how far up it tilts.',
+   def:{dir:'Right', deg:20, dur:40}, dirs:H,
+   build:p => [{pan:sgn(p.dir)*360, tilt:p.deg, dur:p.dur, ease:'smooth'}]},
+  {id:'scan', cat:'Big moves', name:'Ping-pong scan', desc:'Sweeps back and forth across the scene, like a security camera.',
+   def:{deg:40, dur:4, reps:2},
+   build:p => { const s = [{pan:-p.deg/2, dur:p.dur/2}];
+     for (let i = 0; i < p.reps; i++) s.push({wait:0.3}, {pan:p.deg, dur:p.dur}, {wait:0.3}, {pan:-p.deg, dur:p.dur});
+     s.push({wait:0.3}, {pan:p.deg/2, dur:p.dur/2}); return s; }},
+  {id:'lapse', cat:'Big moves', name:'Timelapse steps', desc:'Moves a little, then holds still. Set the camera\'s photo interval to match the hold time.',
+   def:{dir:'Right', deg:60, steps:20, hold:3}, dirs:H,
+   build:p => { const s = []; for (let i = 0; i < p.steps; i++) s.push({pan:sgn(p.dir)*p.deg/p.steps, dur:0.8}, {wait:p.hold}); return s; }},
+
+  // --- Texture
+  {id:'float', cat:'Texture', name:'Handheld float', desc:'A tiny, natural drift that makes a tripod shot feel handheld. Ends back where it started.',
+   def:{amt:1.5, dur:10},
+   build:p => [{osc:{p:[[p.amt, 0.21], [p.amt*0.45, 0.47]], t:[[p.amt*0.6, 0.29], [p.amt*0.3, 0.61]]}, dur:p.dur, env:'fade'}]},
+  {id:'shake', cat:'Texture', name:'Impact shake', desc:'A quick jolt that fades out, for a hit or a bass drop. The gimbal may smooth some of it away.', exp:true,
+   def:{amt:2, dur:1.5},
+   build:p => [{osc:{p:[[p.amt, 2.2]], t:[[p.amt*0.8, 2.9]]}, dur:p.dur, env:'decay'}]},
+
+  // --- Roll
+  {id:'dutch', cat:'Roll', name:'Dutch tilt', desc:'Tilts the horizon to make the frame feel uneasy. Try small angles first.', exp:true,
+   def:{dir:'CW', deg:12, dur:3, ease:'smooth'}, dirs:R,
+   build:p => [{roll:sgn(p.dir)*p.deg, dur:p.dur, ease:p.ease}]},
+  {id:'cork', cat:'Roll', name:'Corkscrew', desc:'Pans while the horizon slowly rolls, for a disorienting feel.', exp:true,
+   def:{dir:'Right', deg:90, dur:8}, dirs:H,
+   build:p => [{pan:sgn(p.dir)*p.deg, roll:sgn(p.dir)*12, dur:p.dur, ease:'smooth'}]},
+
+  // --- Utility
+  {id:'hold', cat:'Utility', name:'Hold', desc:'Holds still. Use it to space out moves in a chain.',
+   def:{dur:2}, build:p => [{wait:p.dur}]},
+  {id:'recenter', cat:'Utility', name:'Recenter', desc:'The gimbal\'s own recenter: it snaps back to straight ahead.',
+   def:{}, build:() => [{recenter:true}]},
+  {id:'back', cat:'Utility', name:'Back to start', desc:'Undoes everything before it in the chain, smoothly. If the chain already recentered, it recenters.',
+   def:{dur:4},
+   build:(p, ctx) => {
+     if (!ctx.known) return [{recenter:true}];
+     let pan = -ctx.net.p; pan = ((pan + 180) % 360 + 360) % 360 - 180;  // shortest way round
+     return [{pan, tilt:-ctx.net.t, roll:-ctx.net.r, dur:p.dur, ease:'smooth'}];
+   }},
+];
+const BY_ID = Object.fromEntries(PRESETS.map(p => [p.id, p]));
+
+// Fields shown for editing, in order
+const FIELDS = {
+  dir:   {label:'', kind:'dir'},
+  deg:   {label:'°',      min:1,   max:720, step:1},
+  amt:   {label:'size °', min:0.2, max:5,   step:0.1},
+  dur:   {label:'sec',    min:0.2, max:600, step:0.1},
+  reps:  {label:'×',      min:1,   max:20,  step:1},
+  steps: {label:'steps',  min:2,   max:500, step:1},
+  hold:  {label:'hold s', min:0.2, max:60,  step:0.1},
+  ease:  {label:'', kind:'ease'},
+};
+
+// ===== Compile a chain into frames =====
+function compileItem(item, ctx) {
+  const preset = BY_ID[item.id], segs = preset.build(item.p, ctx);
+  let frames = [], dur = 0; const notes = [];
+  for (const s of segs) {
+    const r = segToFrames(s);
+    frames = frames.concat(r.frames); dur += r.dur;
+    if (r.note && !notes.includes(r.note)) notes.push(r.note);
+    if (s.recenter) { ctx.net = {t:0, r:0, p:0}; ctx.known = false; }
+    else if (s.snap) { ctx.net.t += s.snap.tilt || 0; ctx.net.r += s.snap.roll || 0; ctx.net.p += s.snap.pan || 0; }
+    else if (!s.osc && s.wait == null) { ctx.net.t += s.tilt || 0; ctx.net.r += s.roll || 0; ctx.net.p += s.pan || 0; }
+  }
+  return {frames, dur, notes};
+}
+function compileChain(items, repeat) {
+  const ctx = {net:{t:0, r:0, p:0}, known:true};
+  let frames = [], dur = 0; const per = [], starts = [];
+  for (let r = 0; r < repeat; r++) items.forEach((it, i) => {
+    starts.push({frame: frames.length, idx: i});
+    const c = compileItem(it, ctx);
+    frames = frames.concat(c.frames); dur += c.dur;
+    if (r === 0) per.push(c);
+  });
+  return {frames, dur, per, starts};
+}
+
+// ===== Server calls =====
+async function post(path, body) {
+  const res = await fetch(path, {method:'POST', headers:{'X-RS4':'1', 'Content-Type':'application/json'}, body: JSON.stringify(body || {})});
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(j.error || res.statusText);
+  return j;
+}
+let activeStarts = null;
+async function play(frames, label, starts) {
+  try { await post('/play', {frames, label}); activeStarts = starts || null; toast(`▶ ${label}`); }
+  catch (e) { toast(`Couldn't run: ${e.message}`); }
+}
+const stop = () => post('/stop').catch(() => {});
+
+// ===== UI =====
+const $ = s => document.querySelector(s);
+let chain = load('rs4.chain', []);
+const fmt = s => s >= 60 ? `${Math.floor(s / 60)}m ${Math.round(s % 60)}s` : `${s.toFixed(1)}s`;
+function load(k, dflt) { try { return JSON.parse(localStorage.getItem(k)) ?? dflt; } catch { return dflt; } }
+function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2200); }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+
+function summary(p) {
+  const v = p.def, bits = [];
+  if (v.dir) bits.push(v.dir);
+  if (v.deg != null) bits.push(`${v.deg}°`);
+  if (v.amt != null) bits.push(`${v.amt}°`);
+  if (v.steps != null) bits.push(`${v.steps} steps`);
+  if (v.reps != null) bits.push(`×${v.reps}`);
+  const est = compileItem({id:p.id, p:{...v}}, {net:{t:0, r:0, p:0}, known:true}).dur;
+  bits.push(fmt(est));
+  return bits.join(' · ');
+}
+
+function renderPresets() {
+  const cats = [...new Set(PRESETS.map(p => p.cat))];
+  $('#presets').innerHTML = cats.map(c => `
+    <h2>${esc(c)}</h2>
+    <div class="grid">${PRESETS.filter(p => p.cat === c).map(p => `
+      <div class="card">
+        <div class="name">${esc(p.name)}${p.exp ? '<span class="tag">TEST</span>' : ''}</div>
+        <div class="desc">${esc(p.desc)}</div>
+        <div class="meta">${esc(summary(p))}</div>
+        <div class="row"><button data-run="${p.id}">▶ Run</button><button data-add="${p.id}">+ Chain</button></div>
+      </div>`).join('')}
+    </div>`).join('');
+}
+
+function fieldHTML(item, i, key) {
+  const f = FIELDS[key], v = item.p[key], preset = BY_ID[item.id];
+  if (f.kind === 'dir') return `<label><select data-i="${i}" data-k="dir">${preset.dirs.map(d => `<option ${d === v ? 'selected' : ''}>${d}</option>`).join('')}</select></label>`;
+  if (f.kind === 'ease') return `<label><select data-i="${i}" data-k="ease">${Object.entries(EASE_NAMES).map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
+  return `<label><input type="number" data-i="${i}" data-k="${key}" value="${v}" min="${f.min}" max="${f.max}" step="${f.step}">${f.label}</label>`;
+}
+
+function renderChain() {
+  store('rs4.chain', chain);
+  const repeat = Math.max(1, +$('#repeat').value || 1);
+  const c = compileChain(chain, 1), total = c.dur * repeat;
+  $('#chainSum').textContent = chain.length ? `${chain.length} move${chain.length > 1 ? 's' : ''} · ${fmt(total)}` : '0 moves';
+  $('#runChain').disabled = !chain.length;
+  if (!chain.length) { $('#chain').innerHTML = '<div class="empty">Click <b>+ Chain</b> on any move to build a sequence.</div>'; return; }
+  $('#chain').innerHTML = chain.map((it, i) => {
+    const p = BY_ID[it.id], info = c.per[i];
+    return `<div class="item" data-item="${i}">
+      <div class="top">
+        <span class="num">${i + 1}</span><span class="ttl">${esc(p.name)}</span>
+        <span class="dur">${fmt(info.dur)}</span>
+        <button data-one="${i}" title="Run just this">▶</button>
+        <button data-up="${i}" ${i === 0 ? 'disabled' : ''} title="Move up">↑</button>
+        <button data-down="${i}" ${i === chain.length - 1 ? 'disabled' : ''} title="Move down">↓</button>
+        <button data-rm="${i}" title="Remove">✕</button>
+      </div>
+      ${Object.keys(FIELDS).filter(k => k in it.p).length ? `<div class="fields">${Object.keys(FIELDS).filter(k => k in it.p).map(k => fieldHTML(it, i, k)).join('')}</div>` : ''}
+      ${info.notes.map(n => `<div class="note">${esc(n)}</div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+function renderSaved() {
+  const saved = load('rs4.saved', {});
+  $('#saved').innerHTML = '<option value="">Saved chains…</option>' + Object.keys(saved).sort().map(n => `<option>${esc(n)}</option>`).join('');
+}
+
+// --- events
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.run) { const p = BY_ID[d.run]; const c = compileItem({id:p.id, p:{...p.def}}, {net:{t:0, r:0, p:0}, known:true}); play(c.frames, p.name); }
+  else if (d.add) { chain.push({id:d.add, p:{...BY_ID[d.add].def}}); renderChain(); toast(`Added ${BY_ID[d.add].name}`); }
+  else if (d.one) { const it = chain[+d.one]; const c = compileItem(it, {net:{t:0, r:0, p:0}, known:true}); play(c.frames, BY_ID[it.id].name); }
+  else if (d.up) { const i = +d.up; [chain[i - 1], chain[i]] = [chain[i], chain[i - 1]]; renderChain(); }
+  else if (d.down) { const i = +d.down; [chain[i + 1], chain[i]] = [chain[i], chain[i + 1]]; renderChain(); }
+  else if (d.rm) { chain.splice(+d.rm, 1); renderChain(); }
+  else if (d.n) { const [ax, s] = d.n.split(':'); const c = segToFrames({[ax]: 5 * +s, dur:0.6}); play(c.frames, 'Nudge'); }
+});
+document.addEventListener('change', e => {
+  const el = e.target; if (el.dataset.i == null) return;
+  const it = chain[+el.dataset.i], k = el.dataset.k;
+  if (el.type === 'number') { const f = FIELDS[k]; let v = parseFloat(el.value); if (isNaN(v)) v = BY_ID[it.id].def[k]; it.p[k] = Math.min(f.max, Math.max(f.min, v)); }
+  else it.p[k] = el.value;
+  renderChain();
+});
+$('#stop').onclick = stop;
+$('#center').onclick = () => play(segToFrames({recenter:true}).frames, 'Recenter');
+$('#repeat').onchange = renderChain;
+$('#clear').onclick = () => { chain = []; renderChain(); };
+$('#runChain').onclick = () => {
+  const repeat = Math.max(1, +$('#repeat').value || 1), c = compileChain(chain, repeat);
+  play(c.frames, `Chain (${chain.length} moves${repeat > 1 ? ` ×${repeat}` : ''})`, c.starts);
+};
+$('#save').onclick = () => {
+  const name = $('#saveName').value.trim(); if (!name || !chain.length) return toast('Add moves and a name first');
+  const saved = load('rs4.saved', {}); saved[name] = chain; store('rs4.saved', saved); renderSaved(); $('#saveName').value = ''; toast(`Saved “${name}”`);
+};
+$('#load').onclick = () => { const n = $('#saved').value, s = load('rs4.saved', {}); if (s[n]) { chain = JSON.parse(JSON.stringify(s[n])); renderChain(); toast(`Loaded “${n}”`); } };
+$('#del').onclick = () => { const n = $('#saved').value, s = load('rs4.saved', {}); if (s[n]) { delete s[n]; store('rs4.saved', s); renderSaved(); toast(`Deleted “${n}”`); } };
+$('#pbStop').onclick = () => { stop(); if (navigator.vibrate) navigator.vibrate(30); };
+$('#pbChain').onclick = () => $('#runChain').click();
+$('#unpair').onclick = () => post('/unpair-all').then(() => toast('All phones unpaired')).catch(e => toast(e.message));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); stop(); } });
+
+// --- connect / disconnect (hand the gimbal back to the Ronin app)
+let released = false;
+$('#link').onclick = async () => {
+  try { await post(released ? '/connect' : '/release'); poll(); } catch (e) { $('#status').textContent = e.message; }
+};
+// --- live status
+async function poll() {
+  try {
+    const res = await fetch('/state', {cache:'no-store'});
+    if (res.status === 403 && location.hostname !== '127.0.0.1') { location.href = '/pair'; return; }  // phone not paired
+    const s = await res.json();
+    $('#dot').className = 'dot ' + (s.connected ? 'ok' : 'warn');
+    $('#status').textContent = s.released ? 'Disconnected — free for the Ronin app' : s.connected ? 'Gimbal connected' : `Gimbal: ${s.status}`;
+    released = !!s.released; $('#link').textContent = released ? '🔗 Connect' : '⏏ Disconnect';
+    $('#yaw').textContent = s.yaw != null ? `${s.yaw.toFixed(1)}°` : '–';
+    $('#pitch').textContent = s.pitch != null ? `${(-s.pitch).toFixed(1)}°` : '–';   // gimbal reports up as negative
+    $('#prog').style.width = s.running && s.total ? `${100 * s.index / s.total}%` : '0';
+    $('#now').textContent = s.running ? `${s.label} · ${fmt(Math.max(0, (s.total - s.index) / HZ))} left` : '';
+    $('#pbNow').textContent = $('#now').textContent;
+    $('#pbChain').textContent = chain.length ? `▶ Run chain (${chain.length})` : '▶ Run chain';
+    const lan = s.lan;
+    $('#lanPanel').hidden = !lan;
+    if (lan) {
+      $('#lanUrl').textContent = lan.url; $('#lanCode').textContent = lan.code;
+      $('#lanPaired').textContent = `${lan.paired} paired`;
+      $('#lanLocked').textContent = lan.locked ? 'Locked after wrong codes. Restart to get a new code.' : '';
+    }
+    // highlight the chain item that's playing
+    let active = -1;
+    if (s.running && activeStarts) for (const st of activeStarts) if (s.index >= st.frame) active = st.idx;
+    if (!s.running) activeStarts = null;
+    document.querySelectorAll('.item').forEach(el => el.classList.toggle('active', +el.dataset.item === active));
+  } catch {
+    $('#dot').className = 'dot bad';
+    $('#status').textContent = location.hostname === '127.0.0.1' || location.hostname === 'localhost'
+      ? 'RS4 Studio isn’t running. Start it in Terminal.' : 'Can’t reach the Mac. Same Wi-Fi? RS4 Studio running?';
+  }
+}
+setInterval(poll, 400);
+
+renderPresets(); renderChain(); renderSaved(); poll();
+</script>
+</body>
+</html>
